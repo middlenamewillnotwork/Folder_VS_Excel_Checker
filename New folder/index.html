@@ -1,0 +1,238 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced File Comparison Tool</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header with Dark Mode Toggle -->
+        <header class="app-header">
+            <div class="header-content">
+                <div class="logo-section">
+                    <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                        <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                    </svg>
+                    <h1 class="app-title">File Checker Pro</h1>
+                </div>
+                <div class="header-controls">
+                    <button id="darkModeToggle" class="theme-toggle" title="Toggle dark mode">
+                        <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <circle cx="12" cy="12" r="5"></circle>
+                            <line x1="12" y1="1" x2="12" y2="3"></line>
+                            <line x1="12" y1="21" x2="12" y2="23"></line>
+                            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                            <line x1="1" y1="12" x2="3" y2="12"></line>
+                            <line x1="21" y1="12" x2="23" y2="12"></line>
+                            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                        </svg>
+                        <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                        </svg>
+                    </button>
+                    <button id="resetButton" class="reset-button" title="Reset all data">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                            <path d="M3 3v5h5"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <!-- Statistics Dashboard -->
+            <section class="stats-dashboard" id="statsContainer">
+                <div class="stat-card stat-files" id="statFiles">
+                    <div class="stat-value">0</div>
+                    <div class="stat-label">Folder Files</div>
+                </div>
+                <div class="stat-card stat-excel" id="statExcel">
+                    <div class="stat-value">0</div>
+                    <div class="stat-label">Excel Entries</div>
+                </div>
+                <div class="stat-card stat-missing" id="statMissing">
+                    <div class="stat-value">0</div>
+                    <div class="stat-label">Missing</div>
+                </div>
+                <div class="stat-card stat-extra" id="statExtra">
+                    <div class="stat-value">0</div>
+                    <div class="stat-label">Extra Files</div>
+                </div>
+            </section>
+
+            <!-- Upload Section -->
+            <div class="upload-container">
+                <!-- Folder Upload -->
+                <div class="upload-card folder-card">
+                    <div class="upload-header">
+                        <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+                        </svg>
+                        <h2>Upload Folder</h2>
+                    </div>
+                    <div class="drop-zone" id="folderDropZone">
+                        <input type="file" id="pdfFolderInput" webkitdirectory multiple class="file-input">
+                        <div class="drop-content">
+                            <svg class="drop-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="17 8 12 3 7 8"></polyline>
+                                <line x1="12" y1="3" x2="12" y2="15"></line>
+                            </svg>
+                            <p class="drop-text">Drag files here or click to select</p>
+                            <p class="drop-hint">All files must have the same format</p>
+                        </div>
+                        <p id="folderStatus" class="upload-status">Awaiting folder selection...</p>
+                    </div>
+                    <div class="file-preview" id="folderPreview"></div>
+                </div>
+
+                <!-- Excel Upload -->
+                <div class="upload-card excel-card">
+                    <div class="upload-header">
+                        <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                        </svg>
+                        <h2>Upload Excel/CSV</h2>
+                    </div>
+                    <div class="drop-zone" id="excelDropZone">
+                        <input type="file" id="excelFileInput" accept=".xlsx, .xls, .csv" class="file-input">
+                        <div class="drop-content">
+                            <svg class="drop-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="17 8 12 3 7 8"></polyline>
+                                <line x1="12" y1="3" x2="12" y2="15"></line>
+                            </svg>
+                            <p class="drop-text">Drag files here or click to select</p>
+                            <p class="drop-hint">Supports .xlsx, .xls, .csv formats</p>
+                        </div>
+                        <p id="excelStatus" class="upload-status">Awaiting Excel/CSV file selection...</p>
+                    </div>
+                    <div class="file-preview" id="excelPreview"></div>
+                </div>
+            </div>
+
+            <!-- Action Section -->
+            <div class="action-section">
+                <button id="checkButton" class="btn btn-primary btn-lg" disabled>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                    <span>Check & Compare</span>
+                </button>
+                <p id="actionHint" class="action-hint">Upload folder and Excel file to get started</p>
+            </div>
+
+            <!-- Search Section -->
+            <div class="search-section" id="searchSection" style="display: none;">
+                <input 
+                    type="text" 
+                    id="searchInput" 
+                    class="search-input" 
+                    placeholder="Search results... (missing, extra, file names)"
+                >
+                <div class="search-filters">
+                    <button class="filter-btn active" data-filter="all">All</button>
+                    <button class="filter-btn" data-filter="missing">Missing</button>
+                    <button class="filter-btn" data-filter="extra">Extra</button>
+                </div>
+            </div>
+
+            <!-- Results Section -->
+            <section id="resultsContainer" class="results-container" style="display: none;">
+                <div class="results-header">
+                    <h2>Comparison Results</h2>
+                    <button id="exportResults" class="btn btn-secondary btn-sm">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path>
+                            <polyline points="16 6 12 2 8 6"></polyline>
+                            <line x1="12" y1="2" x2="12" y2="15"></line>
+                        </svg>
+                        Export
+                    </button>
+                </div>
+
+                <!-- Missing Files -->
+                <div class="result-card missing-card" id="missingFilesSection" style="display: none;">
+                    <div class="result-header">
+                        <div class="result-title">
+                            <svg class="result-icon missing-icon" viewBox="0 0 24 24" fill="currentColor">
+                                <circle cx="12" cy="12" r="10"></circle>
+                            </svg>
+                            <span>Missing Files</span>
+                            <span class="result-count" id="missingCount">0</span>
+                        </div>
+                        <button class="btn-icon" title="Download missing files" onclick="downloadMissing()">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="7 10 12 15 17 10"></polyline>
+                                <line x1="12" y1="15" x2="12" y2="3"></line>
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="result-list" id="missingResults"></div>
+                </div>
+
+                <!-- Extra Files -->
+                <div class="result-card extra-card" id="extraFilesSection" style="display: none;">
+                    <div class="result-header">
+                        <div class="result-title">
+                            <svg class="result-icon extra-icon" viewBox="0 0 24 24" fill="currentColor">
+                                <circle cx="12" cy="12" r="10"></circle>
+                            </svg>
+                            <span>Extra Files</span>
+                            <span class="result-count" id="extraCount">0</span>
+                        </div>
+                        <button class="btn-icon" title="Download extra files" onclick="downloadExtra()">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="7 10 12 15 17 10"></polyline>
+                                <line x1="12" y1="15" x2="12" y2="3"></line>
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="result-list" id="extraResults"></div>
+                </div>
+
+                <!-- Success Message -->
+                <div class="success-card" id="successMessage" style="display: none;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                        <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                    </svg>
+                    <p>Perfect match! All files are accounted for.</p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Message Box Modal -->
+    <div id="messageBox" class="modal" onclick="hideMessage(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <button class="modal-close" onclick="hideMessage()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+            <h3 id="messageTitle" class="modal-title"></h3>
+            <p id="messageBody" class="modal-body"></p>
+            <button onclick="hideMessage()" class="btn btn-primary">OK</button>
+        </div>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div id="loadingSpinner" class="loading-spinner" style="display: none;">
+        <div class="spinner"></div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
